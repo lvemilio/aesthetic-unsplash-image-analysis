@@ -1,0 +1,13 @@
+Tags (n=3),Support,Confidence,Lift,Joint Count,Tag Set Count
+"mountain, outdoors, sky",0.56%,71.07%,2.843,140,197
+"mountain, nature, sky",0.64%,68.80%,2.752,161,234
+"mountain, nature, scenery",0.54%,65.22%,2.609,135,207
+"mountain, outdoors, scenery",0.54%,65.05%,2.602,134,206
+"nature, outdoors, waterfall",0.78%,59.15%,2.366,194,328
+"nature, water, waterfall",0.79%,59.10%,2.364,198,335
+"nature, river, waterfall",0.74%,59.05%,2.362,186,315
+"outdoors, river, waterfall",0.77%,57.96%,2.318,193,333
+"river, water, waterfall",0.77%,57.96%,2.318,193,333
+"outdoors, water, waterfall",0.80%,57.85%,2.314,199,344
+"mountain, outdoors, peak",1.17%,56.48%,2.259,292,517
+"mountain, mountain_range, peak",1.17%,56.37%,2.255,292,518

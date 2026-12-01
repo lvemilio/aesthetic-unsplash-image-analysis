@@ -1,0 +1,13 @@
+Tags (n=2),Support,Confidence,Lift,Joint Count,Tag Set Count
+"cherry_blossom, flower",0.79%,67.93%,2.717,197,290
+"cherry_blossom, plant",0.79%,67.93%,2.717,197,290
+"blossom, cherry_blossom",0.78%,67.82%,2.712,196,289
+"plant, pottery",0.51%,58.72%,2.348,128,218
+"jar, plant",0.50%,58.22%,2.328,124,213
+"arecaceae, tree",0.54%,57.63%,2.305,136,236
+"palm_tree, plant",0.55%,57.50%,2.300,138,240
+"arecaceae, plant",0.54%,57.45%,2.298,135,235
+"arecaceae, palm_tree",0.53%,57.39%,2.295,132,230
+"palm_tree, tree",0.55%,57.32%,2.293,137,239
+"flower, leaf",0.59%,54.85%,2.194,147,268
+"blossom, leaf",0.55%,53.28%,2.131,138,259

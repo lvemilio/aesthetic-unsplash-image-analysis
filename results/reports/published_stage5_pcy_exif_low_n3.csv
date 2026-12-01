@@ -1,0 +1,10 @@
+EXIF Setup (n=3),Support,Confidence,Lift,Joint Count,Setup Count
+"Aperture_VeryWide_f1.4-2.0, ISO_Base_100, Make...",0.62%,38.37%,1.534,155,404
+"Aperture_VeryWide_f1.4-2.0, ISO_Medium_200-400...",0.59%,31.09%,1.243,148,476
+"Aperture_Wide_f2.8, ISO_Medium_200-400, Make_C...",0.66%,30.89%,1.235,164,531
+"Aperture_Wide_f2.8, ISO_Base_100, Make_Canon",0.63%,30.78%,1.231,157,510
+"Aperture_VeryWide_f1.4-2.0, ISO_Base_100, Make...",0.74%,27.99%,1.119,185,661
+"Aperture_Standard_f3.5-5.6, ISO_Base_100, Make...",0.97%,25.91%,1.036,243,938
+"Aperture_Standard_f3.5-5.6, ISO_Medium_200-400...",0.56%,25.00%,1.000,141,564
+"Aperture_Standard_f3.5-5.6, ISO_Medium_200-400...",0.96%,23.89%,0.955,241,1009
+"Aperture_Narrow_f8+, ISO_Base_100, Make_Canon",0.61%,19.02%,0.761,152,799

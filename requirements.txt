@@ -1,0 +1,30 @@
+# Core Scientific & Tabular Stack (Stages 1-5)
+numpy>=2.0,<3.0
+scipy>=1.13,<2.0
+pandas>=2.2,<3.0
+pyarrow>=18.0
+scikit-learn>=1.5,<2.0
+joblib>=1.4
+matplotlib>=3.8
+threadpoolctl>=3.5
+pillow>=10.0
+requests>=2.32
+tqdm>=4.66
+psutil>=5.9
+python-dotenv>=1.0
+
+# Stage 1 & Stage 3 Feature Extraction (CLIP ViT-B/32 & HuggingFace AVA streaming)
+torch>=2.2
+transformers>=4.40
+datasets>=2.18
+huggingface_hub>=0.23
+
+# Stage 2 Genuine CURE C++ Backend (required for RUN_CLUSTER_CV=True on Colab/Linux x86-64)
+pyclustering==0.10.1.2 ; sys_platform == "linux"
+
+# Jupyter Notebook Execution & HTML Parsing
+jupyter>=1.0
+ipykernel>=6.29
+nbformat>=5.10
+nbconvert>=7.16
+beautifulsoup4>=4.12

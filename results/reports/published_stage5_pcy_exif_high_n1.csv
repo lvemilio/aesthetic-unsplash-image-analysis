@@ -1,0 +1,12 @@
+EXIF Setup (n=1),Support,Confidence,Lift,Joint Count,Setup Count
+Aperture_Narrow_f8+,5.72%,36.52%,1.461,1429,3913
+ISO_High_1600+,2.61%,33.33%,1.333,653,1959
+Make_Sony,4.55%,28.51%,1.141,1138,3991
+Make_Nikon,5.30%,27.96%,1.118,1325,4739
+Make_Fujifilm,1.57%,25.87%,1.035,393,1519
+ISO_Base_100,8.90%,25.80%,1.032,2225,8625
+Aperture_Standard_f3.5-5.6,6.79%,25.43%,1.017,1697,6672
+Make_Canon,7.53%,22.31%,0.893,1882,8434
+ISO_Medium_200-400,6.84%,21.89%,0.875,1709,7809
+Aperture_Wide_f2.8,3.92%,21.84%,0.874,981,4491
+Aperture_VeryWide_f1.4-2.0,2.56%,15.20%,0.608,639,4204

@@ -1,0 +1,13 @@
+Tags (n=2),Support,Confidence,Lift,Joint Count,Tag Set Count
+"nebula, universe",0.51%,80.38%,3.215,127,158
+"nebula, space",0.52%,78.79%,3.152,130,165
+"nebula, outer_space",0.50%,76.22%,3.049,125,164
+"mountain, scenery",0.54%,65.07%,2.603,136,209
+"mountain, sky",0.74%,64.46%,2.578,185,287
+"nature, waterfall",0.82%,59.30%,2.372,204,344
+"outdoors, waterfall",0.82%,58.19%,2.328,206,354
+"river, waterfall",0.78%,58.08%,2.323,194,334
+"water, waterfall",0.83%,57.78%,2.311,208,360
+"mountain, peak",1.18%,56.62%,2.265,295,521
+"outdoors, peak",1.17%,56.35%,2.254,293,520
+"mountain_range, peak",1.17%,56.24%,2.250,293,521

@@ -1,0 +1,4 @@
+algorithm,mean_within_image_fold_sd,median_within_image_fold_sd,p95_within_image_fold_sd,mean_prediction
+RIDGE,0.08755,0.08490,0.13747,6.91382
+KMEANS,0.16433,0.14772,0.35392,5.76269
+CURE,0.19925,0.17541,0.41871,5.75556
