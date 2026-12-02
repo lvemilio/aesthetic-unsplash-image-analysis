@@ -13,7 +13,7 @@ Open the single consolidated master notebook:
 
 - [`notebooks/00_unified_pipeline.ipynb`](notebooks/00_unified_pipeline.ipynb)
 
-All environment paths, GitHub Release dataset auto-fetch (`data-v1`), and runtime toggle flags live in **Section 0** at the top of the notebook (`IN_COLAB = "google.colab" in sys.modules`), using **GitHub + local repository paths only**.
+All environment paths, GitHub Release dataset auto-fetch (`large-data-files`), and runtime toggle flags live in **Section 0** at the top of the notebook (`IN_COLAB = "google.colab" in sys.modules`), using **GitHub + local repository paths only**.
 
 ---
 
@@ -57,7 +57,7 @@ aesthetic-unsplash-image-analysis/
 ├── archive/                                      # Superseded 20k Ward/CURE (525-feat + std_score) prototypes & drafts
 │   └── README.md
 │
-├── data/                                         # [GITIGNORED / LOCAL OR GITHUB RELEASE `data-v1`]
+├── data/                                         # [GITIGNORED / LOCAL OR GITHUB RELEASE `large-data-files`]
 │   ├── ava_cleaned_features.parquet              # (Full: 255,293 rows | local sample: 20,420 rows)
 │   ├── unsplash-research-dataset-lite-latest/    # (.tsv000 metadata: photos, keywords, colors, ...)
 │   ├── unsplash_model_comparison.parquet         # Canonical Stage 3 -> Stages 4 & 5 table
@@ -69,13 +69,13 @@ aesthetic-unsplash-image-analysis/
     └── aesthetic_cluster_model.pkl               # Optional standalone 32-cluster CLIP model
 ```
 
-> **One-Click "Run All" Design (GitHub-Only + Optional Release `data-v1`):** GitHub rejects Git commits containing files over **100 MB** (such as the full 255,293-row AVA `.parquet`, raw `.tsv000` datasets, and `.joblib` checkpoints). Therefore, `notebooks/00_unified_pipeline.ipynb` runs **100% from GitHub (`final` branch) with zero cloud-storage mounts**: Section 0 automatically clones `final` when opened standalone in Colab, optionally pulls large binaries from GitHub Release tag **`data-v1`** if published (`AUTO_FETCH_RELEASE = True`), executes Stages 1–5 live whenever `.parquet`/`.tsv000` files exist locally, and cleanly falls back to verified tracked CSV tables in `results/reports/published_*.csv` + `logs/` when running solely from tracked Git files. Outputs in `notebooks/clustering_unsplash_imola.ipynb` were cleared (~31 KiB; original embedded galleries remain preserved in `main` commit `1e9e6d2`).
+> **One-Click "Run All" Design (GitHub-Only + Optional Release `large-data-files`):** GitHub rejects Git commits containing files over **100 MB** (such as the full 255,293-row AVA `.parquet`, raw `.tsv000` datasets, and `.joblib` checkpoints). Therefore, `notebooks/00_unified_pipeline.ipynb` runs **100% from GitHub (`final` branch) with zero cloud-storage mounts**: Section 0 automatically clones `final` when opened standalone in Colab, optionally pulls large binaries from GitHub Release tag **`large-data-files`** if published (`AUTO_FETCH_RELEASE = True`), executes Stages 1–5 live whenever `.parquet`/`.tsv000` files exist locally, and cleanly falls back to verified tracked CSV tables in `results/reports/published_*.csv` + `logs/` when running solely from tracked Git files. Outputs in `notebooks/clustering_unsplash_imola.ipynb` were cleared (~31 KiB; original embedded galleries remain preserved in `main` commit `1e9e6d2`).
 
 ---
 
-## Optional Large-Dataset Upload via GitHub Releases (`data-v1`)
+## Optional Large-Dataset Upload via GitHub Releases (`large-data-files`)
 
-Because GitHub blocks Git pushes over **100 MB**, attach heavy binary artifacts (`>= 50–100 MB` or gitignored datasets) to a **GitHub Release** tagged **`data-v1`** on `lvemilio/aesthetic-unsplash-image-analysis`. When `AUTO_FETCH_RELEASE = True`, Section 0 automatically downloads matching release assets into `data/`, `models/`, and `results/`:
+Because GitHub blocks Git pushes over **100 MB**, attach heavy binary artifacts (`>= 50–100 MB` or gitignored datasets) to a **GitHub Release** tagged **`large-data-files`** on `lvemilio/aesthetic-unsplash-image-analysis`. When `AUTO_FETCH_RELEASE = True`, Section 0 automatically downloads matching release assets into `data/`, `models/`, and `results/`:
 
 - `ava_cleaned_features.parquet` → downloaded to `data/ava_cleaned_features.parquet`
 - `unsplash_model_comparison.parquet` (or `unsplash_scored_predictions.parquet`) → `data/`
@@ -99,7 +99,7 @@ Edit the toggle block in **Section 0** before clicking **Run All**:
 
 | Mode | Flags | Recommended Runtime | Behavior |
 |---|---|---|---|
-| **One-Click Default Reproduction** | `RUN_AVA_EXTRACTION = False`<br>`RUN_CLUSTER_CV = False`<br>`RUN_UNSPLASH_SCORING = False`<br>`AUTO_FETCH_RELEASE = True` | **Standard Colab CPU (12 GB RAM)** or Local Laptop | Runs 100% from GitHub (`final` + optional `data-v1` release): validates local AVA `.parquet` if present, loads 255k 3x3 CV tables & inner-CV logs, and executes Stages 3–5 live if `unsplash_model_comparison.parquet` exists or cleanly renders verified tracked summaries (`results/reports/published_*.csv`). |
+| **One-Click Default Reproduction** | `RUN_AVA_EXTRACTION = False`<br>`RUN_CLUSTER_CV = False`<br>`RUN_UNSPLASH_SCORING = False`<br>`AUTO_FETCH_RELEASE = True` | **Standard Colab CPU (12 GB RAM)** or Local Laptop | Runs 100% from GitHub (`final` + optional `large-data-files` release): validates local AVA `.parquet` if present, loads 255k 3x3 CV tables & inner-CV logs, and executes Stages 3–5 live if `unsplash_model_comparison.parquet` exists or cleanly renders verified tracked summaries (`results/reports/published_*.csv`). |
 | **Re-run Stage 1 (CLIP Extraction)** | `RUN_AVA_EXTRACTION = True` | **Google Colab GPU (T4 / L4 / A100)** | Streams `trojblue/AVA-Huggingface`, filters `total_votes >= 50`, trims uniform borders, extracts 12-D structural + 512-D `openai/clip-vit-base-patch32` features, and writes `part-*.parquet` + `ava_cleaned_features.parquet`. |
 | **Re-run Stage 2 (3x3 Nested CV)** | `RUN_CLUSTER_CV = True` | **Google Colab High-RAM CPU (25–32 GB RAM, Linux)** | Refits 3x3 nested CV on **524 leak-free features** (`std_score` strictly excluded) with Mean baseline, Ridge, full-train K-Means, and genuine C++ `pyclustering` CURE (`sample_cap = 10,000`). |
 | **Re-run Stage 3 (Unsplash Scoring)** | `RUN_UNSPLASH_SCORING = True` | **Colab GPU / Multi-Core CPU** | Downloads Unsplash `?w=400&q=80` thumbnails (or loads cached `unsplash_features_25000.parquet`), scores all 9 AVA CV fold models (+ optional legacy `aesthetic_ridge_model.pkl`), and writes `data/unsplash_model_comparison.parquet`. |
