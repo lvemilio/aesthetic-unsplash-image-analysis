@@ -31,6 +31,7 @@ import io
 import json
 import sys
 import tempfile
+import warnings
 import zipfile
 from pathlib import Path
 
@@ -85,6 +86,8 @@ class ClusterMeanRegressor(RegressorMixin, BaseEstimator):  # pragma: no cover
                 random_state=self.random_state,
             ).fit(X)
         elif self.method == "cure":
+            if not hasattr(np, "warnings"):
+                np.warnings = warnings
             from pyclustering.cluster.cure import cure
             from pyclustering.core.wrapper import ccore_library
 
@@ -303,14 +306,17 @@ def score_from_features(
                 tmp_path = Path(tmp_dir)
                 with zipfile.ZipFile(cv_bundle_path) as archive:
                     archive.extractall(tmp_path)
-                sys.path.insert(0, str(tmp_path))
-                try:
-                    from ava_predictor import AvaModels  # type: ignore
+                if (tmp_path / "ava_predictor.py").is_file():
+                    sys.path.insert(0, str(tmp_path))
+                    try:
+                        from ava_predictor import AvaModels  # type: ignore
 
-                    models = AvaModels(tmp_path)
-                    scored_df = models.predict(clip_arr, struct_arr, photo_ids=photo_ids, batch_size=batch_size)
-                finally:
-                    sys.path.remove(str(tmp_path))
+                        models = AvaModels(tmp_path)
+                        scored_df = models.predict(clip_arr, struct_arr, photo_ids=photo_ids, batch_size=batch_size)
+                    finally:
+                        sys.path.remove(str(tmp_path))
+                elif (tmp_path / "checkpoints" / "models").is_dir():
+                    scored_df = _predict_with_checkpoint_dir(tmp_path, clip_arr, struct_arr, photo_ids)
 
     if scored_df is None:
         if cv_run_dir is None or not cv_run_dir.exists():
