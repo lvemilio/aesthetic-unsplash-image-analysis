@@ -13,18 +13,18 @@ Open the single consolidated master notebook:
 
 - [`notebooks/00_unified_pipeline.ipynb`](notebooks/00_unified_pipeline.ipynb)
 
-All environment paths, Google Drive mounts, and runtime toggle flags live in **Section 0** at the top of the notebook (`IN_COLAB = "google.colab" in sys.modules`), with zero hardcoded `/content/drive/...` paths in downstream stages.
+All environment paths, GitHub Release dataset auto-fetch (`data-v1`), and runtime toggle flags live in **Section 0** at the top of the notebook (`IN_COLAB = "google.colab" in sys.modules`), using **GitHub + local repository paths only**.
 
 ---
 
-## Repository Directory Tree (GitHub vs. Google Drive)
+## Repository Directory Tree (GitHub vs. Large Binary Assets)
 
-Large binary artifacts (`.parquet`, `.tsv000`, `.pkl`, `.joblib`, `.zip`) are excluded by `.gitignore` so the repository remains under GitHub's 100 MB file-size limit while small result CSVs, figures, logs, scripts, and notebooks stay tracked.
+Large binary artifacts (`.parquet`, `.tsv000`, `.pkl`, `.joblib`, `.zip`) are excluded by `.gitignore` so branch `final` stays under GitHub's 100 MB per-file Git push limit while small result CSVs, figures, logs, scripts, and notebooks stay tracked.
 
 ```text
 aesthetic-unsplash-image-analysis/
 ├── README.md
-├── .env.example                                  # Optional local/Colab path overrides
+├── .env.example                                  # Optional local/GitHub Release overrides
 ├── .gitignore                                    # Ignores .parquet, .tsv000, .pkl, .joblib, .zip, .venv
 ├── requirements.txt                              # Dependencies across Stages 1-5 + Jupyter tooling
 │
@@ -50,59 +50,39 @@ aesthetic-unsplash-image-analysis/
 │
 ├── results/
 │   ├── figures/                                  # Verified summary figures (PNG)
-│   └── reports/                                  # Verified summary & published team-run CSVs for zero-Drive reproduction
+│   └── reports/                                  # Verified summary & published team-run CSVs for zero-binary reproduction
 │
 ├── docs/                                         # Course project PDFs & report outline
 │
 ├── archive/                                      # Superseded 20k Ward/CURE (525-feat + std_score) prototypes & drafts
 │   └── README.md
 │
-├── data/                                         # [LOCAL GITIGNORED / OPTIONAL GOOGLE DRIVE OR GITHUB RELEASE]
-│   ├── ava_cleaned_features.parquet              # (Colab Drive: 255,293 rows | local: 20,420-row sample)
+├── data/                                         # [GITIGNORED / LOCAL OR GITHUB RELEASE `data-v1`]
+│   ├── ava_cleaned_features.parquet              # (Full: 255,293 rows | local sample: 20,420 rows)
 │   ├── unsplash-research-dataset-lite-latest/    # (.tsv000 metadata: photos, keywords, colors, ...)
 │   ├── unsplash_model_comparison.parquet         # Canonical Stage 3 -> Stages 4 & 5 table
 │   └── ...
 │
-└── models/                                       # [LOCAL GITIGNORED / OPTIONAL GOOGLE DRIVE]
+└── models/                                       # [GITIGNORED / LOCAL OR GITHUB RELEASE `data-v1`]
+    ├── ava_unsplash_cv_models.zip                # 9-model 3x3 CV bundle (outer_{1,2,3}_{kmeans,cure,ridge} + final_ridge)
     ├── aesthetic_ridge_model.pkl                 # Optional legacy standalone Ridge model
     └── aesthetic_cluster_model.pkl               # Optional standalone 32-cluster CLIP model
 ```
 
-> **One-Click "Run All" Design (GitHub vs. Google Drive):** GitHub rejects individual files over **100 MB** (the full 255,293-row AVA `.parquet`, raw `.tsv000` datasets, and `.joblib` checkpoints exceed git repo size limits). Therefore, `notebooks/00_unified_pipeline.ipynb` sets **`USE_GOOGLE_DRIVE = False` by default** so any grader/professor opening the notebook alone can click **Run All** (locally or in Colab) with **zero Drive OAuth popups**: Section 0 automatically clones this repository cleanly from GitHub, Stages 1–5 execute live whenever raw `.parquet`/`.tsv000` files are attached locally, and cleanly fall back to verified tracked CSV tables in `results/reports/published_*.csv` + `logs/` when running solely from the GitHub repo. Outputs in `notebooks/clustering_unsplash_imola.ipynb` were also cleared (~31 KiB; original embedded galleries remain preserved in `main` commit `1e9e6d2`).
+> **One-Click "Run All" Design (GitHub-Only + Optional Release `data-v1`):** GitHub rejects Git commits containing files over **100 MB** (such as the full 255,293-row AVA `.parquet`, raw `.tsv000` datasets, and `.joblib` checkpoints). Therefore, `notebooks/00_unified_pipeline.ipynb` runs **100% from GitHub (`final` branch) with zero cloud-storage mounts**: Section 0 automatically clones `final` when opened standalone in Colab, optionally pulls large binaries from GitHub Release tag **`data-v1`** if published (`AUTO_FETCH_RELEASE = True`), executes Stages 1–5 live whenever `.parquet`/`.tsv000` files exist locally, and cleanly falls back to verified tracked CSV tables in `results/reports/published_*.csv` + `logs/` when running solely from tracked Git files. Outputs in `notebooks/clustering_unsplash_imola.ipynb` were cleared (~31 KiB; original embedded galleries remain preserved in `main` commit `1e9e6d2`).
 
 ---
 
-## Optional Google Drive Structure (Only When `USE_GOOGLE_DRIVE = True`)
+## Optional Large-Dataset Upload via GitHub Releases (`data-v1`)
 
-If you want to re-run or re-validate directly against the full heavy raw `.parquet` / checkpoint files stored on personal Google Drive in Colab, set **`USE_GOOGLE_DRIVE = True`** in Section 0 and organize Drive as follows:
+Because GitHub blocks Git pushes over **100 MB**, attach heavy binary artifacts (`>= 50–100 MB` or gitignored datasets) to a **GitHub Release** tagged **`data-v1`** on `lvemilio/aesthetic-unsplash-image-analysis`. When `AUTO_FETCH_RELEASE = True`, Section 0 automatically downloads matching release assets into `data/`, `models/`, and `results/`:
 
-```text
-/content/drive/MyDrive/
-├── ava_full_features/
-│   ├── ava_cleaned_features.parquet              # Full 255,293-row AVA CLIP + 12-D structural parquet
-│   └── part-*.parquet                            # Stage 1 crash-safe extraction checkpoints (if re-running)
-│
-├── ava_nested_cv_results/
-│   └── ava_3x3_cure10k_single_sample_v2/
-│       ├── fold_scores.csv                       # Outer-fold CV table (Stage 2 checkpoint)
-│       ├── tuning_scores.csv                     # Inner-CV tuning table
-│       ├── rating_bin_errors.csv                 # Optional AVA tail-bin error audit
-│       ├── ava_unsplash_cv_models.zip            # Exported 9-model AvaModels bundle
-│       └── checkpoints/models/
-│           ├── outer_{1,2,3}_{k_means,cure,ridge}.joblib
-│           └── final_ridge.joblib / ridge_final.joblib
-│
-└── unsplash_data/                                # Or fallback: /content/drive/MyDrive/unsplash_external_testing/
-    ├── data/
-    │   ├── unsplash-research-dataset-lite-latest/
-    │   │   ├── photos.tsv000
-    │   │   └── keywords.tsv000
-    │   └── unsplash_model_comparison.parquet     # Canonical Stage 3 output for Stages 4 & 5
-    ├── models/
-    │   ├── ava_unsplash_cv_models.zip            # Optional location for Stage 3 bundle
-    │   └── aesthetic_ridge_model.pkl             # Optional legacy standalone Ridge model
-    └── results/                                  # Figures & CSV tables written here in Colab
-```
+- `ava_cleaned_features.parquet` → downloaded to `data/ava_cleaned_features.parquet`
+- `unsplash_model_comparison.parquet` (or `unsplash_scored_predictions.parquet`) → `data/`
+- `ava_unsplash_cv_models.zip` → `models/ava_unsplash_cv_models.zip`
+- `unsplash-research-dataset-lite-latest.zip` (or `photos.tsv000` + `keywords.tsv000`) → `data/unsplash-research-dataset-lite-latest/`
+- `ava_3x3_cure10k_single_sample_v2.zip` (or `fold_scores.csv`, `tuning_scores.csv`, `rating_bin_errors.csv`) → `results/ava_3x3_cure10k_single_sample_v2/`
+- `aesthetic_ridge_model.pkl` (optional legacy standalone Ridge) → `models/`
 
 In Colab, Section 0 automatically clones this repository when needed (`AUTO_CLONE_REPO = True`), or you can clone it manually:
 
@@ -119,7 +99,7 @@ Edit the toggle block in **Section 0** before clicking **Run All**:
 
 | Mode | Flags | Recommended Runtime | Behavior |
 |---|---|---|---|
-| **One-Click Default Reproduction** | `RUN_AVA_EXTRACTION = False`<br>`RUN_CLUSTER_CV = False`<br>`RUN_UNSPLASH_SCORING = False`<br>`USE_GOOGLE_DRIVE = False` | **Standard Colab CPU (12 GB RAM)** or Local Laptop | Runs with zero Drive OAuth popups: validates local AVA `.parquet` if present, loads 255k 3x3 CV tables & inner-CV logs, and executes Stages 3–5 live if `unsplash_model_comparison.parquet` exists or cleanly renders verified tracked summaries (`results/reports/published_*.csv`). |
+| **One-Click Default Reproduction** | `RUN_AVA_EXTRACTION = False`<br>`RUN_CLUSTER_CV = False`<br>`RUN_UNSPLASH_SCORING = False`<br>`AUTO_FETCH_RELEASE = True` | **Standard Colab CPU (12 GB RAM)** or Local Laptop | Runs 100% from GitHub (`final` + optional `data-v1` release): validates local AVA `.parquet` if present, loads 255k 3x3 CV tables & inner-CV logs, and executes Stages 3–5 live if `unsplash_model_comparison.parquet` exists or cleanly renders verified tracked summaries (`results/reports/published_*.csv`). |
 | **Re-run Stage 1 (CLIP Extraction)** | `RUN_AVA_EXTRACTION = True` | **Google Colab GPU (T4 / L4 / A100)** | Streams `trojblue/AVA-Huggingface`, filters `total_votes >= 50`, trims uniform borders, extracts 12-D structural + 512-D `openai/clip-vit-base-patch32` features, and writes `part-*.parquet` + `ava_cleaned_features.parquet`. |
 | **Re-run Stage 2 (3x3 Nested CV)** | `RUN_CLUSTER_CV = True` | **Google Colab High-RAM CPU (25–32 GB RAM, Linux)** | Refits 3x3 nested CV on **524 leak-free features** (`std_score` strictly excluded) with Mean baseline, Ridge, full-train K-Means, and genuine C++ `pyclustering` CURE (`sample_cap = 10,000`). |
 | **Re-run Stage 3 (Unsplash Scoring)** | `RUN_UNSPLASH_SCORING = True` | **Colab GPU / Multi-Core CPU** | Downloads Unsplash `?w=400&q=80` thumbnails (or loads cached `unsplash_features_25000.parquet`), scores all 9 AVA CV fold models (+ optional legacy `aesthetic_ridge_model.pkl`), and writes `data/unsplash_model_comparison.parquet`. |
@@ -139,7 +119,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 2. Optional: configure Drive or local path overrides
+# 2. Optional: configure GitHub Release tag or local path overrides
 Copy-Item .env.example .env
 
 # 3. Verify legacy Ridge .pkl or rebuild canonical Unsplash table (when checkpoints/features exist)
