@@ -14,6 +14,7 @@ data/unsplash-research-dataset-lite-latest/
 *.pkl
 *.joblib
 *.zip
+!models/ava_unsplash_cv_models.zip
 models/*.pkl
 models/*.joblib
 ava_unsplash_cv_models/

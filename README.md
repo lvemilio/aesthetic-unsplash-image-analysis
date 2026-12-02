@@ -63,8 +63,8 @@ aesthetic-unsplash-image-analysis/
 │   ├── unsplash_model_comparison.parquet         # Canonical Stage 3 -> Stages 4 & 5 table
 │   └── ...
 │
-└── models/                                       # [GITIGNORED / LOCAL OR GITHUB RELEASE `data-v1`]
-    ├── ava_unsplash_cv_models.zip                # 9-model 3x3 CV bundle (outer_{1,2,3}_{kmeans,cure,ridge} + final_ridge)
+└── models/                                       # [`ava_unsplash_cv_models.zip` (3.6 MiB) tracked; heavy/legacy `.pkl` gitignored]
+    ├── ava_unsplash_cv_models.zip                # ★ Tracked 9-model 3x3 CV bundle (K-Means, CURE, Ridge x 3 folds)
     ├── aesthetic_ridge_model.pkl                 # Optional legacy standalone Ridge model
     └── aesthetic_cluster_model.pkl               # Optional standalone 32-cluster CLIP model
 ```
@@ -79,7 +79,7 @@ Because GitHub blocks Git pushes over **100 MB**, attach heavy binary artifacts 
 
 - `ava_cleaned_features.parquet` → downloaded to `data/ava_cleaned_features.parquet`
 - `unsplash_model_comparison.parquet` (or `unsplash_scored_predictions.parquet`) → `data/`
-- `ava_unsplash_cv_models.zip` → `models/ava_unsplash_cv_models.zip`
+- `ava_unsplash_cv_models.zip` → already tracked in `models/ava_unsplash_cv_models.zip` (`3.6 MiB`) on `final` (and auto-fetched if absent)
 - `unsplash-research-dataset-lite-latest.zip` (or `photos.tsv000` + `keywords.tsv000`) → `data/unsplash-research-dataset-lite-latest/`
 - `ava_3x3_cure10k_single_sample_v2.zip` (or `fold_scores.csv`, `tuning_scores.csv`, `rating_bin_errors.csv`) → `results/ava_3x3_cure10k_single_sample_v2/`
 - `aesthetic_ridge_model.pkl` (optional legacy standalone Ridge) → `models/`

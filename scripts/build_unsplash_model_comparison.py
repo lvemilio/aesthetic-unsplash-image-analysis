@@ -273,6 +273,52 @@ def _predict_with_checkpoint_dir(
     return result
 
 
+def _predict_with_ava_bundle_dir(
+    bundle_dir: Path,
+    clip_arr: np.ndarray,
+    struct_arr: np.ndarray,
+    photo_ids: np.ndarray,
+    batch_size: int = 1024,
+) -> pd.DataFrame:
+    """Run all 9 models from an extracted ava_unsplash_cv_models directory."""
+    sys.path.insert(0, str(bundle_dir))
+    try:
+        from ava_predictor import AvaModels, _features, predict_state  # type: ignore
+
+        try:
+            models = AvaModels(bundle_dir)
+            return models.predict(clip_arr, struct_arr, photo_ids=photo_ids, batch_size=batch_size)
+        except RuntimeError as exc:
+            if "Install this bundle's requirements.txt" not in str(exc):
+                raise
+            warnings.warn(
+                f"AvaModels strict package-version check triggered ({exc}); "
+                "falling back to direct manifest + joblib inference.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+            manifest = json.loads((bundle_dir / "manifest.json").read_text(encoding="utf-8"))
+            if manifest.get("format_version") != 1:
+                raise
+            features = _features(clip_arr, struct_arr)
+            result = pd.DataFrame({"photo_id": np.asarray(photo_ids)})
+            for entry in manifest["models"]:
+                filename = entry["file"]
+                if Path(filename).name != filename:
+                    raise ValueError("Model filenames must be local to the bundle.")
+                state = joblib.load(bundle_dir / filename)
+                scores, labels = predict_state(state, features, batch_size)
+                if not np.isfinite(scores).all():
+                    raise RuntimeError(f"Non-finite predictions from {entry['name']}.")
+                result[f"{entry['name']}_score"] = scores
+                if labels is not None:
+                    result[f"{entry['name']}_cluster"] = labels
+            return result
+    finally:
+        if str(bundle_dir) in sys.path:
+            sys.path.remove(str(bundle_dir))
+
+
 def score_from_features(
     features_df: pd.DataFrame,
     cv_bundle_path: Path | None = None,
@@ -293,28 +339,14 @@ def score_from_features(
     scored_df = None
     if cv_bundle_path is not None and cv_bundle_path.exists():
         if cv_bundle_path.is_dir() and (cv_bundle_path / "ava_predictor.py").is_file():
-            sys.path.insert(0, str(cv_bundle_path))
-            try:
-                from ava_predictor import AvaModels  # type: ignore
-
-                models = AvaModels(cv_bundle_path)
-                scored_df = models.predict(clip_arr, struct_arr, photo_ids=photo_ids, batch_size=batch_size)
-            finally:
-                sys.path.remove(str(cv_bundle_path))
+            scored_df = _predict_with_ava_bundle_dir(cv_bundle_path, clip_arr, struct_arr, photo_ids, batch_size=batch_size)
         elif cv_bundle_path.is_file() and cv_bundle_path.suffix == ".zip":
             with tempfile.TemporaryDirectory(prefix="ava-bundle-") as tmp_dir:
                 tmp_path = Path(tmp_dir)
                 with zipfile.ZipFile(cv_bundle_path) as archive:
                     archive.extractall(tmp_path)
                 if (tmp_path / "ava_predictor.py").is_file():
-                    sys.path.insert(0, str(tmp_path))
-                    try:
-                        from ava_predictor import AvaModels  # type: ignore
-
-                        models = AvaModels(tmp_path)
-                        scored_df = models.predict(clip_arr, struct_arr, photo_ids=photo_ids, batch_size=batch_size)
-                    finally:
-                        sys.path.remove(str(tmp_path))
+                    scored_df = _predict_with_ava_bundle_dir(tmp_path, clip_arr, struct_arr, photo_ids, batch_size=batch_size)
                 elif (tmp_path / "checkpoints" / "models").is_dir():
                     scored_df = _predict_with_checkpoint_dir(tmp_path, clip_arr, struct_arr, photo_ids)
 
