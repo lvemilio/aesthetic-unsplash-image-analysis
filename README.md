@@ -35,8 +35,10 @@ aesthetic-unsplash-image-analysis/
 │   ├── ava_ratings_and_nested_cv.ipynb           # Standalone 20k-subset Ridge CV reference
 │   ├── Unsplash_External_Model_Evaluation_Complete_EN-2.ipynb  # 9-model Unsplash inference & stability audit
 │   ├── predict_scores_for_unsplashed.ipynb       # Standalone legacy Ridge Unsplash scorer -> unsplash_scored_predictions.parquet
-│   ├── clustering_unsplash_imola.ipynb           # Stage 4 source (50D PCA Visual + 30D SVD/EXIF Clustering; outputs cleared; rendered run preserved on main@1e9e6d2)
+│   ├── unsplashed_prediction.py       # Score Unsplash based on K-means model
+│   ├── clustering_unsplash.ipynb           # Stage 4 source (50D PCA Visual + 30D SVD/EXIF Clustering; outputs cleared; rendered run preserved on main@1e9e6d2)
 │   ├── pcy.ipynb                                 # Stage 5 executable notebook (reconstructed from pcy.html + pcy_clean.py)
+│   ├── frewuancy_analysis_on_unsplash.ipynb       # Static executed HTML export of PCY + Apriori (N=24,996) (more detailed than pcy.ipynb)
 │   ├── pcy.html                                  # Static executed HTML export of PCY + Apriori (N=24,996)
 │   ├── model_building_from_ava.ipynb             # Helper notebook exporting standalone 20k Ridge .pkl
 │   └── model_clustering_from_ava.ipynb           # Helper notebook exporting 32-cluster CLIP K-Means .pkl
